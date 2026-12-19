@@ -1,16 +1,16 @@
 # ODF Loyalty E-Voucher Portal
 
-An EKAFY-compatible full-stack application (Node.js + Express + MariaDB + SvelteKit) for managing passenger loyalty points, issuing manual 6-digit e-vouchers, and redeeming vouchers at Duty Free cashier counters.
+An EKAFY-compatible full-stack application (Node.js + Express + MariaDB + SvelteKit) for managing passenger loyalty points, registering printed 8-20 character voucher serial codes, and redeeming vouchers at Duty Free cashier counters.
 
 ## Core Workflow
 
 1. **Operations / Admin (`admin` role)**:
    - Maintains passenger records (full name, passport number, nationality, contact, and manually calculated loyalty points).
-   - Assigns a manually entered **6-digit voucher number** (`000000`–`999999`) with monetary value and optional expiry to a passenger.
+   - Registers a printed **8-20 character alphanumeric voucher serial code** with monetary value and optional expiry, then assigns it to a passenger.
    - Manages staff accounts (`admin` and `cashier`), voids un-claimed vouchers, and reviews audit logs.
 2. **Duty Free Cashier (`cashier` role)**:
    - Logs in to the Cashier Terminal.
-   - Looks up a passenger's **6-digit voucher number**.
+   - Looks up a passenger's printed voucher serial code.
    - Verifies passenger identity by entering either the **full passport number** or **last 4 characters** of the passport.
    - Atomically claims the single-use voucher (with optional POS receipt reference).
 

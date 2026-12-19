@@ -7,10 +7,18 @@ export function normalizePassport(value) {
 }
 
 /**
- * Validates that a voucher code is strictly 6 numeric digits.
+ * Normalizes a printed voucher serial code for storage and lookup.
  */
-export function isValidSixDigitCode(code) {
-  return typeof code === 'string' && /^\d{6}$/.test(code.trim());
+export function normalizeVoucherCode(code) {
+  return typeof code === 'string' ? code.trim().toUpperCase() : '';
+}
+
+/**
+ * Validates a printed voucher serial code (8-20 uppercase alphanumeric characters).
+ */
+export function isValidVoucherCode(code) {
+  const normalized = normalizeVoucherCode(code);
+  return /^[A-Z0-9]{8,20}$/.test(normalized);
 }
 
 /**

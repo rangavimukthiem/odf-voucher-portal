@@ -41,15 +41,15 @@
   }
 
   function handleCodeInput(event) {
-    voucherCode = event.target.value.replace(/\D/g, '').slice(0, 6);
+    voucherCode = event.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     error = '';
 
-    if (!/^\d{6}$/.test(voucherCode)) {
-      error = 'Voucher code must be exactly 6 numeric digits from the operations sheet.';
+    if (!/^[A-Z0-9]{8,20}$/.test(voucherCode)) {
+      error = 'Voucher serial code must be 8-20 letters or numbers from the printed voucher.';
       return;
     }
     if (!customerId) {
@@ -86,9 +86,9 @@
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2 id="issue-voucher-title" style="margin: 0; font-size: 1.05rem;">Assign 6-Digit E-Voucher</h2>
+          <h2 id="issue-voucher-title" style="margin: 0; font-size: 1.05rem;">Register Printed Voucher</h2>
           <p style="margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--text-secondary);">
-            Enter the 6-digit voucher number from the operations calculation sheet.
+            Enter the unique serial code printed on the voucher.
           </p>
         </div>
         <button type="button" class="btn btn-sm" onclick={onClose}>Close</button>
@@ -114,17 +114,16 @@
 
           <div class="grid-auto" style="grid-template-columns: 1fr 1fr;">
             <div class="field">
-              <label for="issue-code">6-Digit Voucher Number</label>
+              <label for="issue-code">Printed Serial Code</label>
               <input
                 id="issue-code"
                 class="input mono"
                 type="text"
-                inputmode="numeric"
-                maxlength="6"
-                placeholder="e.g. 482910"
+                maxlength="20"
+                placeholder="e.g. A1B2C3D4"
                 value={voucherCode}
                 oninput={handleCodeInput}
-                style="letter-spacing: 0.22em; font-size: 1.05rem; font-weight: 600;"
+                style="letter-spacing: 0.16em; font-size: 1.05rem; font-weight: 600;"
                 required
               />
             </div>

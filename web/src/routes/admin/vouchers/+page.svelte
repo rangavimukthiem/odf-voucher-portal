@@ -65,13 +65,13 @@
 <div style="display: flex; flex-direction: column; gap: 1.25rem;">
   <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
     <div>
-      <h1 style="margin: 0; font-size: 1.35rem;">6-Digit Voucher Ledger</h1>
+      <h1 style="margin: 0; font-size: 1.35rem;">Printed Voucher Ledger</h1>
       <p style="margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.875rem;">
         Track issued, claimed, cancelled, and expired passenger e-vouchers.
       </p>
     </div>
     <button type="button" class="btn btn-primary" onclick={() => (showIssueModal = true)}>
-      + Assign 6-Digit Voucher
+      + Register Printed Voucher
     </button>
   </div>
 
@@ -94,7 +94,7 @@
         class="input"
         style="flex: 1; min-width: 220px;"
         type="search"
-        placeholder="Search 6-digit code, passenger name, passport, or receipt ref..."
+        placeholder="Search serial code, passenger name, passport, or receipt ref..."
         bind:value={search}
       />
       <select class="select" style="width: 170px;" bind:value={statusFilter} onchange={loadVouchers}>

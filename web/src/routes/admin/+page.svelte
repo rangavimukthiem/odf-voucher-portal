@@ -45,13 +45,13 @@
     <div>
       <h1 style="margin: 0; font-size: 1.35rem;">Operations Overview</h1>
       <p style="margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.875rem;">
-        Issue manual 6-digit e-vouchers from calculated passenger loyalty points.
+        Register printed voucher serial codes and assign them to passenger loyalty accounts.
       </p>
     </div>
     <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
       <a href="/admin/customers" class="btn">Manage Passengers</a>
       <button type="button" class="btn btn-primary" onclick={() => (showIssueModal = true)}>
-        + Assign 6-Digit Voucher
+        + Register Printed Voucher
       </button>
     </div>
   </div>
@@ -97,7 +97,7 @@
 
       {#if recentVouchers.length === 0}
         <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">
-          No vouchers assigned yet. Click "Assign 6-Digit Voucher" to issue the first voucher.
+          No vouchers registered yet. Click "Register Printed Voucher" to add the first voucher.
         </p>
       {:else}
         <div class="table-wrap">

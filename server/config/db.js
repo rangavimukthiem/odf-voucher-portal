@@ -78,7 +78,7 @@ export async function initDatabase() {
     await conn.execute(`
       CREATE TABLE IF NOT EXISTS vouchers (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        voucher_code CHAR(6) NOT NULL,
+        voucher_code VARCHAR(20) NOT NULL,
         customer_id BIGINT UNSIGNED NOT NULL,
         points_redeemed INT UNSIGNED NOT NULL DEFAULT 0,
         voucher_value DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
@@ -117,6 +117,11 @@ export async function initDatabase() {
         CONSTRAINT fk_audit_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    // Existing installations used CHAR(6); expand it without recreating the table.
+    await conn.execute(
+      'ALTER TABLE vouchers MODIFY COLUMN voucher_code VARCHAR(20) NOT NULL'
+    );
 
     const [rows] = await conn.execute(
       "SELECT COUNT(*) AS admin_count FROM users WHERE role = 'admin'"

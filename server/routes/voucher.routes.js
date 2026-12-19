@@ -3,9 +3,10 @@ import { pool } from '../config/db.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { recordAudit } from '../utils/audit.js';
 import {
-  isValidSixDigitCode,
+  isValidVoucherCode,
   maskPassport,
   matchesPassportVerification,
+  normalizeVoucherCode,
   resolveVoucherStatus,
 } from '../utils/validation.js';
 
@@ -134,9 +135,9 @@ router.get('/', async (req, res, next) => {
 
 router.get('/lookup/:code', async (req, res, next) => {
   try {
-    const code = (req.params.code || '').trim();
-    if (!isValidSixDigitCode(code)) {
-      return res.status(400).json({ error: 'Voucher number must be exactly 6 digits.' });
+    const code = normalizeVoucherCode(req.params.code);
+    if (!isValidVoucherCode(code)) {
+      return res.status(400).json({ error: 'Voucher serial code must be 8-20 letters or numbers.' });
     }
 
     const [rows] = await pool.execute(
@@ -163,12 +164,12 @@ router.get('/lookup/:code', async (req, res, next) => {
 });
 
 /**
- * Admin-only: manually assign a 6-digit voucher from the operations sheet to a passenger.
+ * Admin-only: register a printed voucher serial code and assign it to a passenger.
  */
 router.post('/', requireRole('admin'), async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
-    const voucherCode = typeof req.body?.voucher_code === 'string' ? req.body.voucher_code.trim() : '';
+    const voucherCode = normalizeVoucherCode(req.body?.voucher_code);
     const customerId = Number.parseInt(req.body?.customer_id, 10);
     const pointsRedeemed = Number.parseInt(req.body?.points_redeemed ?? 0, 10);
     const voucherValue = Number.parseFloat(req.body?.voucher_value);
@@ -178,8 +179,8 @@ router.post('/', requireRole('admin'), async (req, res, next) => {
         : (process.env.DEFAULT_CURRENCY || 'USD').toUpperCase();
     const expiresAtRaw = req.body?.expires_at ? String(req.body.expires_at).trim() : '';
 
-    if (!isValidSixDigitCode(voucherCode)) {
-      return res.status(400).json({ error: 'Voucher number must be strictly 6 digits (e.g. 048291).' });
+    if (!isValidVoucherCode(voucherCode)) {
+      return res.status(400).json({ error: 'Voucher serial code must be 8-20 letters or numbers.' });
     }
     if (!customerId || customerId < 1) {
       return res.status(400).json({ error: 'Valid passenger selection is required.' });
@@ -265,7 +266,7 @@ router.post('/', requireRole('admin'), async (req, res, next) => {
   } catch (err) {
     await conn.rollback();
     if (err?.code === 'ER_DUP_ENTRY') {
-      return res.status(409).json({ error: 'That 6-digit voucher number is already assigned.' });
+      return res.status(409).json({ error: 'That voucher serial code is already assigned.' });
     }
     return next(err);
   } finally {
@@ -274,18 +275,18 @@ router.post('/', requireRole('admin'), async (req, res, next) => {
 });
 
 /**
- * Cashier-only: atomically claim an active 6-digit voucher after verifying passenger passport.
+ * Cashier-only: atomically claim an active voucher after verifying passenger passport.
  */
 router.post('/:code/claim', requireRole('cashier'), async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
-    const code = (req.params.code || '').trim();
+    const code = normalizeVoucherCode(req.params.code);
     const passportVerification = typeof req.body?.passport_verification === 'string' ? req.body.passport_verification : '';
     const posReceiptRef = typeof req.body?.pos_receipt_ref === 'string' ? req.body.pos_receipt_ref.trim() || null : null;
     const claimNotes = typeof req.body?.claim_notes === 'string' ? req.body.claim_notes.trim() || null : null;
 
-    if (!isValidSixDigitCode(code)) {
-      return res.status(400).json({ error: 'Voucher number must be exactly 6 digits.' });
+    if (!isValidVoucherCode(code)) {
+      return res.status(400).json({ error: 'Voucher serial code must be 8-20 letters or numbers.' });
     }
     if (!passportVerification.trim()) {
       return res.status(400).json({ error: 'Enter passenger full passport number or last 4 characters to verify.' });
@@ -387,11 +388,11 @@ router.post('/:code/claim', requireRole('cashier'), async (req, res, next) => {
 router.post('/:code/cancel', requireRole('admin'), async (req, res, next) => {
   const conn = await pool.getConnection();
   try {
-    const code = (req.params.code || '').trim();
+    const code = normalizeVoucherCode(req.params.code);
     const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() || null : null;
 
-    if (!isValidSixDigitCode(code)) {
-      return res.status(400).json({ error: 'Voucher number must be exactly 6 digits.' });
+    if (!isValidVoucherCode(code)) {
+      return res.status(400).json({ error: 'Voucher serial code must be 8-20 letters or numbers.' });
     }
 
     await conn.beginTransaction();

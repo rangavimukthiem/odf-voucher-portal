@@ -40,7 +40,7 @@
   });
 
   function handleCodeInput(event) {
-    lookupCode = event.target.value.replace(/\D/g, '').slice(0, 6);
+    lookupCode = event.target.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20);
   }
 
   async function handleLookup(event) {
@@ -53,8 +53,8 @@
     posReceiptRef = '';
     claimNotes = '';
 
-    if (!/^\d{6}$/.test(lookupCode)) {
-      lookupError = 'Enter a valid 6-digit voucher number.';
+    if (!/^[A-Z0-9]{8,20}$/.test(lookupCode)) {
+      lookupError = 'Enter a valid 8-20 character voucher serial code.';
       return;
     }
 
@@ -108,21 +108,20 @@
   <div>
     <h1 style="margin: 0; font-size: 1.35rem;">Cashier Voucher Claim Terminal</h1>
     <p style="margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.875rem;">
-      Verify the passenger's 6-digit e-voucher and passport before applying the entitlement at POS.
+      Verify the passenger's printed voucher serial code and passport before applying the entitlement at POS.
     </p>
   </div>
 
   <div class="grid-auto" style="align-items: start;">
     <div class="card">
-      <h2 style="margin: 0 0 0.85rem; font-size: 1rem;">1. Lookup 6-Digit Voucher</h2>
+      <h2 style="margin: 0 0 0.85rem; font-size: 1rem;">1. Lookup Printed Voucher</h2>
       <form onsubmit={handleLookup} style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
         <input
           class="input mono"
           style="flex: 1; min-width: 180px; font-size: 1.35rem; letter-spacing: 0.28em; text-align: center; font-weight: 700;"
           type="text"
-          inputmode="numeric"
-          maxlength="6"
-          placeholder="000000"
+          maxlength="20"
+          placeholder="A1B2C3D4"
           value={lookupCode}
           oninput={handleCodeInput}
           required
@@ -186,7 +185,7 @@
 
       {#if !voucher}
         <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">
-          Look up a 6-digit voucher code on the left to begin verification.
+          Look up the printed voucher serial code on the left to begin verification.
         </p>
       {:else if voucher.status !== 'issued'}
         <div class="alert alert-error">

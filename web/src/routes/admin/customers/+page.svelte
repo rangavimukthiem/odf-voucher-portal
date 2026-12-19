@@ -292,7 +292,7 @@
   {preselectedCustomerId}
   onClose={() => (issueModalOpen = false)}
   onIssued={(voucher) => {
-    successMsg = `Assigned 6-digit voucher ${voucher.voucher_code} to ${voucher.customer_name}.`;
+    successMsg = `Registered voucher ${voucher.voucher_code} for ${voucher.customer_name}.`;
     loadCustomers();
   }}
 />
